@@ -87,7 +87,7 @@
 ;; User registration for recovery program
 (define-public (register-user (recovery-start-date uint) (verification-method (string-ascii 20)))
     (let (
-        (current-block block-height)
+        (current-block burn-block-height)
     )
         ;; Validate inputs
         (asserts! (<= recovery-start-date current-block) ERR_INVALID_RECOVERY_DATE)
@@ -160,8 +160,8 @@
 )
 
 ;; Generate verification hash for check-in
-(define-private (generate-verification-hash (user principal) (block-height uint))
-    (keccak256 (concat (concat (unwrap-panic (principal-destruct? user)) (unwrap-panic (to-consensus-buff? block-height))) (unwrap-panic (to-consensus-buff? stacks-block-height))))
+(define-private (generate-verification-hash (user principal) (current-block-height uint))
+    (keccak256 (concat (unwrap-panic (to-consensus-buff? current-block-height)) (unwrap-panic (to-consensus-buff? stacks-block-height))))
 )
 
 ;; Update streak milestones and award bonuses
@@ -194,7 +194,7 @@
                         (+ (get streak-365-count milestones) u1)
                         (get streak-365-count milestones)
                     ),
-                 last-milestone-block: block-height
+                 last-milestone-block: burn-block-height
                 }
             )
         )
@@ -208,7 +208,7 @@
 (define-public (daily-checkin (verification-data (buff 32)))
     (let (
         (user-data (unwrap! (map-get? user-profiles tx-sender) ERR_USER_NOT_REGISTERED))
-        (current-block block-height)
+        (current-block burn-block-height)
         (current-day (/ current-block blocks-per-day))
         (last-checkin-day (/ (get last-checkin-block user-data) blocks-per-day))
         (blocks-since-last (- current-block (get last-checkin-block user-data)))
@@ -353,7 +353,7 @@
     (match (map-get? user-profiles user)
         user-data 
             (let (
-                (current-day (/ block-height blocks-per-day))
+                (current-day (/ burn-block-height blocks-per-day))
                 (last-checkin-day (/ (get last-checkin-block user-data) blocks-per-day))
             )
                 (ok (and 
@@ -369,7 +369,7 @@
 (define-read-only (get-recovery-days (user principal))
     (match (map-get? user-profiles user)
         user-data 
-            (let ((days-in-recovery (/ (- block-height (get recovery-start-date user-data)) blocks-per-day)))
+            (let ((days-in-recovery (/ (- burn-block-height (get recovery-start-date user-data)) blocks-per-day)))
                 (ok days-in-recovery)
             )
         ERR_USER_NOT_REGISTERED

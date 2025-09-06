@@ -84,7 +84,7 @@
             days-90-claimed: false,
             days-365-claimed: false,
             total-tokens-earned: u0,
-            recovery-start-block: block-height
+            recovery-start-block: burn-block-height
         })
         true
     )
@@ -120,7 +120,7 @@
                 from: tx-sender,
                 to: recipient,
                 amount: amount,
-                block-height: block-height,
+                block-height: burn-block-height,
                 timestamp: stacks-block-height
             })
             (var-set transaction-counter (+ tx-id u1))
@@ -170,7 +170,7 @@
                 from: sender,
                 to: recipient,
                 amount: amount,
-                block-height: block-height,
+                block-height: burn-block-height,
                 timestamp: stacks-block-height
             })
             (var-set transaction-counter (+ tx-id u1))
@@ -184,7 +184,7 @@
 (define-public (claim-milestone-reward (milestone-type (string-ascii 10)))
     (let (
         (user-data (unwrap! (map-get? user-milestones tx-sender) ERR_UNAUTHORIZED))
-        (blocks-since-start (- block-height (get recovery-start-block user-data)))
+        (blocks-since-start (- burn-block-height (get recovery-start-block user-data)))
         (days-since-start (/ blocks-since-start u144)) ;; Assuming ~144 blocks per day
     )
         (if (is-eq milestone-type "30-days")
